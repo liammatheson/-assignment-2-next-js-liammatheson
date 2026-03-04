@@ -2,13 +2,19 @@
 
 import { executeQuery } from '../../../lib/sqlitecloud';
 import { DELETE_JOB, GET_JOBS, INSERT_JOB, UPDATE_JOB } from '../../../constants/queries';
+import { jobSchema } from "@/lib/jobSchema";
 
 // Create
 
 export async function POST(req) {
-  const { company, title, status='Applied', appliedAt=null, jobUrl=null, notes=null } = await req.json();
-  await executeQuery(INSERT_JOB, company, title, status, appliedAt, jobUrl, notes);
-  return Response.json({ ok: true }, { status: 201 });
+    const body = await req.json();
+    const result = jobSchema.safeParse(body);
+    if (!result.success) {
+        return Response.json({ errors: result.error.flatten() }, { status: 400 });
+    }
+    const { company, title, status, appliedAt, jobUrl, notes } = result.data;
+    await executeQuery(INSERT_JOB, company, title, status, appliedAt, jobUrl, notes);
+    return Response.json({ ok: true }, { status: 201 });
 }
 
 // Read
