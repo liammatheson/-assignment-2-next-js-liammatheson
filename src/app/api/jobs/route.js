@@ -18,21 +18,6 @@ export async function GET() {
   return Response.json(rows);
 }
 
-// Update
-
-export async function PATCH() {
-  const { company, title, status='Applied', appliedAt=null, jobUrl=null, notes=null, id } = await req.json();
-  await executeQuery(UPDATE_JOB, company, title, status, appliedAt, jobUrl, notes);
-  return Response.json({ ok: true }, { status: 200 });
-}
-
-// Delete
-
-export async function DELETE() {
-  const { id } = await req.json();
-  await executeQuery(DELETE_JOB, id);
-  return Response.json({ ok: true });
-}
 
 
 
