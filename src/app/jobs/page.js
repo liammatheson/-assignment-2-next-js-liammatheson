@@ -1,9 +1,19 @@
-import { executeQuery } from "@/lib/sqlitecloud"
-import { GET_JOBS } from "@/constants/queries"
+'use client'
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const JobsPage = async () => {
-    const jobs = await executeQuery(GET_JOBS)
+const JobsPage = () => {
+
+    const [jobs, setJobs] = useState([])
+
+    useEffect(()=>{
+        fetch('/api/jobs')
+            .then(respone => respone.json())
+            .then(jobsData => {
+                setJobs(jobsData)
+            })
+    },[])
+
     return (
         <>
         <h1 className="max-w-xs"> Jobs Page</h1>
@@ -20,8 +30,6 @@ const JobsPage = async () => {
         </ul>
             )
         }
-
-
         </>
     )
 }

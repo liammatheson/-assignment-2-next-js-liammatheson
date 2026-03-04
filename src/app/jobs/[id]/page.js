@@ -20,10 +20,13 @@ const JobDetailPage = async ({params}) => {
         <h1>{ jobDetails.title} at { jobDetails.company}</h1>
         <p>Status: {jobDetails.status}</p>
         <p>Applied: {jobDetails.appliedAt}</p>
-        <a href={jobDetails.jobUrl} target="_blank">Job URL</a>
+        <a className="urlBox" href={jobDetails.jobUrl} target="_blank">Job URL</a>
         <pre>Notes: {jobDetails.notes}</pre>
         <p>Last Updated: {jobDetails.updatedAt}</p>
-        <Link href={`/jobs/${jobDetails.id}/edit`}>Edit</Link>
+        <button>
+        <Link href={`/jobs/${jobDetails.id}/edit`}>Edit</Link>    
+        </button>
+        
 
         <form action={ deleteAction }>
             <input type='hidden' name='id' value={jobDetails.id}/>
