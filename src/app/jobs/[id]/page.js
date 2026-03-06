@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
+import PageTransition from "@/app/components/PageTransition";
 
 const JobDetailPage = ({ params }) => {
     const { id: jobId } = use(params);
