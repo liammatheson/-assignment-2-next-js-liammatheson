@@ -101,7 +101,6 @@ const JobsPage = () => {
 
             {/* Sort buttons */}
             <div>
-                Sort by:
                 <button onClick={() => toggleSort('updatedAt')}>Updated {sortIndicator('updatedAt')}</button>
                 <button onClick={() => toggleSort('company')}>Company {sortIndicator('company')}</button>
                 <button onClick={() => toggleSort('title')}>Title {sortIndicator('title')}</button>
