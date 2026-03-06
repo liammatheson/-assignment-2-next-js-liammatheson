@@ -20,8 +20,6 @@ const JobsPage = () => {
 
     const filtered = useMemo(() => {
         let result = [...jobs];
-
-        // search
         if (search) {
             const q = search.toLowerCase();
             result = result.filter(j =>
@@ -29,38 +27,25 @@ const JobsPage = () => {
                 j.title.toLowerCase().includes(q)
             );
         }
-
-        // filter by status
         if (statusFilter !== 'All') {
             result = result.filter(j => j.status === statusFilter);
         }
-
-        // sort
         result.sort((a, b) => {
             const valA = a[sortField] ?? '';
             const valB = b[sortField] ?? '';
-            return sortDir === 'asc'
-                ? valA.localeCompare(valB)
-                : valB.localeCompare(valA);
+            return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
         });
-
         return result;
     }, [jobs, search, statusFilter, sortField, sortDir]);
 
-    // pagination
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-    // reset to page 1 when filters change
     useEffect(() => { setPage(1); }, [search, statusFilter, sortField, sortDir]);
 
     const toggleSort = (field) => {
-        if (sortField === field) {
-            setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-        } else {
-            setSortField(field);
-            setSortDir('asc');
-        }
+        if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+        else { setSortField(field); setSortDir('asc'); }
     };
 
     const sortIndicator = (field) => {
@@ -69,52 +54,69 @@ const JobsPage = () => {
     };
 
     return (
-        <>
-            <h1>Jobs Page</h1>
+        <div className="max-w-3xl mx-auto px-4 py-6">
+            <h1 className="text-3xl font-black mb-6">Jobs</h1>
 
-            {/* Search */}
-            <input
-                type="text"
-                placeholder="Search company or title..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-            />
-
-            {/* Status Filter */}
-            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                <option value="All">All Statuses</option>
-                <option value="Applied">Applied</option>
-                <option value="Interview">Interview</option>
-                <option value="Offer">Offer</option>
-                <option value="Rejected">Rejected</option>
-            </select>
+            {/* Search + Filter */}
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                <input
+                    type="text"
+                    placeholder="Search company or title..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    aria-label="Search jobs"
+                    className="flex-1"
+                />
+                <select
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                    aria-label="Filter by status"
+                    className="sm:w-48"
+                >
+                    <option value="All">All Statuses</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Offer">Offer</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
 
             {/* Active filters indicator */}
             {(search || statusFilter !== 'All') && (
-                <p style={{color: 'blue'}}>
-                    Showing {filtered.length} result{filtered.length !== 1 ? 's' : ''}
-                    {search && ` for "${search}"`}
-                    {statusFilter !== 'All' && ` • Status: ${statusFilter}`}
-                    {' '}<button onClick={() => { setSearch(''); setStatusFilter('All'); }}>Clear</button>
-                </p>
+                <div className="flex items-center gap-3 mb-4" role="status" aria-live="polite">
+                    <p>
+                        Showing {filtered.length} result{filtered.length !== 1 ? 's' : ''}
+                        {search && ` for "${search}"`}
+                        {statusFilter !== 'All' && ` • Status: ${statusFilter}`}
+                    </p>
+                    <button onClick={() => { setSearch(''); setStatusFilter('All'); }} aria-label="Clear filters">
+                        Clear
+                    </button>
+                </div>
             )}
 
             {/* Sort buttons */}
-            <div>
-                <button onClick={() => toggleSort('updatedAt')}>Updated {sortIndicator('updatedAt')}</button>
-                <button onClick={() => toggleSort('company')}>Company {sortIndicator('company')}</button>
-                <button onClick={() => toggleSort('title')}>Title {sortIndicator('title')}</button>
+            <div className="flex gap-2 mb-4" role="group" aria-label="Sort options">
+                <button onClick={() => toggleSort('updatedAt')} aria-pressed={sortField === 'updatedAt'}>
+                    Updated {sortIndicator('updatedAt')}
+                </button>
+                <button onClick={() => toggleSort('company')} aria-pressed={sortField === 'company'}>
+                    Company {sortIndicator('company')}
+                </button>
+                <button onClick={() => toggleSort('title')} aria-pressed={sortField === 'title'}>
+                    Title {sortIndicator('title')}
+                </button>
             </div>
 
             {/* Job list */}
             {paginated.length === 0 ? (
                 <p>No jobs found.</p>
             ) : (
-                <ul>
+                <ul className="space-y-2 mb-6">
                     {paginated.map(job => (
                         <li key={job.id}>
-                            <Link href={`/jobs/${job.id}`}>
-                                {job.company} - {job.title} ({job.status})
+                            <Link href={`/jobs/${job.id}`} className="block hover:underline">
+                                {job.company} — {job.title} ({job.status})
                             </Link>
                         </li>
                     ))}
@@ -122,12 +124,16 @@ const JobsPage = () => {
             )}
 
             {/* Pagination */}
-            <div>
-                <button onClick={() => setPage(p => p - 1)} disabled={page === 1}>Previous</button>
-                <span> Page {page} of {totalPages} </span>
-                <button onClick={() => setPage(p => p + 1)} disabled={page === totalPages}>Next</button>
+            <div className="flex items-center gap-4" role="navigation" aria-label="Pagination">
+                <button onClick={() => setPage(p => p - 1)} disabled={page === 1} aria-label="Previous page">
+                    Previous
+                </button>
+                <span aria-live="polite">Page {page} of {totalPages}</span>
+                <button onClick={() => setPage(p => p + 1)} disabled={page === totalPages} aria-label="Next page">
+                    Next
+                </button>
             </div>
-        </>
+        </div>
     );
 };
 

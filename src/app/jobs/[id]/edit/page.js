@@ -19,7 +19,7 @@ const EditJobPage = ({ params }) => {
         fetch(`/api/jobs/${jobId}`)
             .then(res => res.json())
             .then(data => {
-                reset(data[0]); // populate form with existing job data
+                reset(data[0]);
                 setLoading(false);
             });
     }, [jobId]);
@@ -36,42 +36,55 @@ const EditJobPage = ({ params }) => {
     };
 
     return (
-        <form onSubmit={handleSubmit(updateJobAction)} style={{ display: 'grid', gap: 8, maxWidth: 480 }}>
-            <h1>Edit Job</h1>
-            <label>Company
-                <input {...register('company')} />
-                {errors.company && <p style={{color:'red'}}>{errors.company.message}</p>}
-            </label>
-            <label>Title
-                <input {...register('title')} />
-                {errors.title && <p style={{color:'red'}}>{errors.title.message}</p>}
-            </label>
-            <label>Status
-                <select {...register('status')}>
-                    <option value="Applied">Applied</option>
-                    <option value="Interview">Interview</option>
-                    <option value="Offer">Offer</option>
-                    <option value="Rejected">Rejected</option>
-                </select>
-                {errors.status && <p style={{color:'red'}}>{errors.status.message}</p>}
-            </label>
-            <label>Applied At
-                <input type="date" {...register('appliedAt')} />
-                {errors.appliedAt && <p style={{color:'red'}}>{errors.appliedAt.message}</p>}
-            </label>
-            <label>Job URL
-                <input {...register('jobUrl')} placeholder="https://example.com" />
-                {errors.jobUrl && <p style={{color:'red'}}>{errors.jobUrl.message}</p>}
-            </label>
-            <label>Notes
-                <textarea {...register('notes')} rows="4" />
-                {errors.notes && <p style={{color:'red'}}>{errors.notes.message}</p>}
-            </label>
-            <button type="submit" disabled={!isValid || isSubmitting}>
-                {isSubmitting ? 'Updating...' : 'Update Job'}
-            </button>
-            <Link href={`/jobs/${jobId}`}>Cancel</Link>
-        </form>
+        <div className="max-w-lg mx-auto px-4 py-6">
+            <form onSubmit={handleSubmit(updateJobAction)} className="grid gap-4" noValidate>
+                <h1 className="text-3xl font-black">Edit Job</h1>
+
+                <label>Company
+                    <input {...register('company')} aria-describedby="company-error" />
+                    {errors.company && <p id="company-error" className="text-red-600 text-sm">{errors.company.message}</p>}
+                </label>
+
+                <label>Title
+                    <input {...register('title')} aria-describedby="title-error" />
+                    {errors.title && <p id="title-error" className="text-red-600 text-sm">{errors.title.message}</p>}
+                </label>
+
+                <label>Status
+                    <select {...register('status')}>
+                        <option value="Applied">Applied</option>
+                        <option value="Interview">Interview</option>
+                        <option value="Offer">Offer</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                    {errors.status && <p className="text-red-600 text-sm">{errors.status.message}</p>}
+                </label>
+
+                <label>Applied At
+                    <input type="date" {...register('appliedAt')} />
+                    {errors.appliedAt && <p className="text-red-600 text-sm">{errors.appliedAt.message}</p>}
+                </label>
+
+                <label>Job URL
+                    <input {...register('jobUrl')} placeholder="example.com" />
+                    {errors.jobUrl && <p className="text-red-600 text-sm">{errors.jobUrl.message}</p>}
+                </label>
+
+                <label>Notes
+                    <textarea {...register('notes')} rows="4" />
+                    {errors.notes && <p className="text-red-600 text-sm">{errors.notes.message}</p>}
+                </label>
+
+                <div className="flex gap-3">
+                    <button type="submit" disabled={!isValid || isSubmitting} aria-disabled={!isValid || isSubmitting}>
+                        {isSubmitting ? 'Updating...' : 'Update Job'}
+                    </button>
+                    <Link href={`/jobs/${jobId}`}>
+                        <button type="button">Cancel</button>
+                    </Link>
+                </div>
+            </form>
+        </div>
     );
 };
 

@@ -9,32 +9,33 @@ const JobDetailPage = ({ params }) => {
     useEffect(() => {
         fetch(`/api/jobs/${jobId}`)
             .then(res => res.json())
-            .then(jobData => {
-    console.log(jobData);
-    setJobDetails(jobData[0]);
-});
-        
+            .then(jobData => setJobDetails(jobData[0]));
     }, [jobId]);
 
     if (!jobDetails) return <p>Loading...</p>;
 
     const handleDelete = () => {
+        if (!confirm('Are you sure you want to delete this job?')) return;
         fetch(`/api/jobs/${jobId}`, { method: 'DELETE' })
             .then(() => window.location.href = '/jobs');
     };
 
     return (
-        <article>
-            <h1>{jobDetails.title} at {jobDetails.company}</h1>
-            <p>Status: {jobDetails.status}</p>
+        <article className="max-w-2xl mx-auto px-4 py-6 space-y-3">
+            <h1 className="text-3xl font-black">{jobDetails.title} at {jobDetails.company}</h1>
+            <p>Status: <strong>{jobDetails.status}</strong></p>
             <p>Applied: {jobDetails.appliedAt}</p>
-            <a className="urlBox" href={`https://${jobDetails.jobUrl}`} target="_blank">Job Url: {jobDetails.jobUrl}</a>
-            <pre>Notes: {jobDetails.notes}</pre>
+            <p>Job URL: <a className="urlBox underline" href={"https://" + jobDetails.jobUrl} target="_blank" rel="noopener noreferrer">{jobDetails.jobUrl}</a></p>
+            <pre className="whitespace-pre-wrap">Notes: {jobDetails.notes}</pre>
             <p>Last Updated: {jobDetails.updatedAt}</p>
-            <button>
-                <Link href={`/jobs/${jobDetails.id}/edit`}>Edit</Link>
-            </button>
-            <button onClick={handleDelete}>Delete</button>
+            <div className="flex gap-3 pt-4">
+                <Link href={`/jobs/${jobDetails.id}/edit`}>
+                    <button aria-label="Edit job">Edit</button>
+                </Link>
+                <button onClick={handleDelete} aria-label="Delete job" className="bg-red-400 hover:bg-red-500">
+                    Delete
+                </button>
+            </div>
         </article>
     );
 };
