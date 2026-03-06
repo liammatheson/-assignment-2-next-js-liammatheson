@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
 import PageTransition from "@/app/components/PageTransition";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 5; // for pagination
 
 const JobsPage = () => {
     const [jobs, setJobs] = useState([]);
@@ -12,6 +12,27 @@ const JobsPage = () => {
     const [sortField, setSortField] = useState('updatedAt');
     const [sortDir, setSortDir] = useState('desc');
     const [page, setPage] = useState(1);
+    const [hydrated, setHydrated] = useState(false);
+
+    // load from localStorage on mount
+    useEffect(() => {
+        const saved = localStorage.getItem('jobFilters');
+        if (saved) {
+            const { search, statusFilter, sortField, sortDir, page } = JSON.parse(saved);
+            setSearch(search ?? '');
+            setStatusFilter(statusFilter ?? 'All');
+            setSortField(sortField ?? 'updatedAt');
+            setSortDir(sortDir ?? 'desc');
+            setPage(page ?? 1);
+        }
+        setHydrated(true);
+    }, []);
+
+    // only save after hydration
+    useEffect(() => {
+        if (!hydrated) return;
+        localStorage.setItem('jobFilters', JSON.stringify({ search, statusFilter, sortField, sortDir, page }));
+    }, [search, statusFilter, sortField, sortDir, page, hydrated]);
 
     useEffect(() => {
         fetch('/api/jobs')
@@ -58,6 +79,7 @@ const JobsPage = () => {
         <PageTransition>
             <div className="max-w-3xl mx-auto px-4 py-6">
                 <h1 className="text-3xl font-black mb-6">Jobs</h1>
+
                 {/* Search + Filter */}
                 <div className="flex flex-col sm:flex-row gap-3 mb-4">
                     <input
@@ -81,6 +103,7 @@ const JobsPage = () => {
                         <option value="Rejected">Rejected</option>
                     </select>
                 </div>
+
                 {/* Active filters indicator */}
                 {(search || statusFilter !== 'All') && (
                     <div className="flex items-center gap-3 mb-4" role="status" aria-live="polite">
@@ -94,6 +117,7 @@ const JobsPage = () => {
                         </button>
                     </div>
                 )}
+
                 {/* Sort buttons */}
                 <div className="flex gap-2 mb-4" role="group" aria-label="Sort options">
                     <button onClick={() => toggleSort('updatedAt')} aria-pressed={sortField === 'updatedAt'}>
@@ -106,6 +130,7 @@ const JobsPage = () => {
                         Title {sortIndicator('title')}
                     </button>
                 </div>
+
                 {/* Job list */}
                 {paginated.length === 0 ? (
                     <p>No jobs found.</p>
@@ -120,6 +145,7 @@ const JobsPage = () => {
                         ))}
                     </ul>
                 )}
+
                 {/* Pagination */}
                 <div className="flex items-center gap-4" role="navigation" aria-label="Pagination">
                     <button onClick={() => setPage(p => p - 1)} disabled={page === 1} aria-label="Previous page">

@@ -48,3 +48,20 @@ export const DELETE_JOB = `
   ${USE_DB}
   DELETE FROM jobs WHERE id = ?;
 `;
+
+// new queries for stats and charts
+export const GET_STATUS_COUNTS = `
+    SELECT status, COUNT(*) as count
+    FROM jobs
+    GROUP BY status
+`;
+
+export const GET_LAST_7_DAYS_COUNT = `
+    SELECT COUNT(*) as count
+    FROM jobs
+    WHERE appliedAt >= date('now', '-7 days')
+`;
+
+export const GET_TOTAL_COUNT = `
+    SELECT COUNT(*) as count FROM jobs
+`;

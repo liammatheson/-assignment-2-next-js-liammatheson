@@ -6,6 +6,7 @@ const Navbar = () => {
             <Link href="/" className="text-[#704747] font-black text-lg uppercase hover:text-[#5c4033] transition-colors">Home</Link>
             <Link href="/jobs" className="text-[#704747] font-black text-lg uppercase hover:text-[#5c4033] transition-colors">Jobs</Link>
             <Link href="/jobs/new" className="text-[#704747] font-black text-lg uppercase hover:text-[#5c4033] transition-colors">New Job</Link>
+            <Link href="/dashboard" className="text-[#704747] font-black text-lg uppercase hover:text-[#5c4033] transition-colors">Dashboard</Link>
         </nav>
     );
 };
