@@ -9,7 +9,7 @@ export default function Home() {
               Job Application Tracker
             </h1>
             <p>
-              This app will help you manage your job application
+              This app will help you manage your job applications
             </p>
           </div>
         </PageTransition>
